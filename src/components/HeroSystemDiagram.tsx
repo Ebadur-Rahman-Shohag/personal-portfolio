@@ -196,7 +196,7 @@ export function HeroSystemDiagram() {
       <svg
         ref={svgRef}
         viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
-        className="h-auto w-full"
+        className="h-auto w-full text-on-surface"
         role="presentation"
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
@@ -211,7 +211,7 @@ export function HeroSystemDiagram() {
             markerHeight="6"
             orient="auto-start-reverse"
           >
-            <path d="M0 0 L10 5 L0 10 Z" fill="#121417" fillOpacity="0.45" />
+            <path d="M0 0 L10 5 L0 10 Z" fill="currentColor" fillOpacity="0.45" />
           </marker>
           <marker
             id="hero-diagram-arrow-active"
@@ -222,7 +222,7 @@ export function HeroSystemDiagram() {
             markerHeight="6"
             orient="auto-start-reverse"
           >
-            <path d="M0 0 L10 5 L0 10 Z" fill="#121417" />
+            <path d="M0 0 L10 5 L0 10 Z" fill="currentColor" />
           </marker>
         </defs>
 
@@ -237,7 +237,7 @@ export function HeroSystemDiagram() {
             cy={ORBIT_CY}
             r={198}
             fill="none"
-            stroke="#121417"
+            stroke="currentColor"
             strokeOpacity={0.14}
             strokeWidth={1}
           />
@@ -246,7 +246,7 @@ export function HeroSystemDiagram() {
             cy={ORBIT_CY}
             r={158}
             fill="none"
-            stroke="#121417"
+            stroke="currentColor"
             strokeOpacity={0.2}
             strokeWidth={1}
             strokeDasharray="4 10"
@@ -256,7 +256,7 @@ export function HeroSystemDiagram() {
             y1={ORBIT_CY - 198}
             x2={ORBIT_CX}
             y2={ORBIT_CY - 188}
-            stroke="#121417"
+            stroke="currentColor"
             strokeOpacity={0.35}
             strokeWidth={1.5}
           />
@@ -265,7 +265,7 @@ export function HeroSystemDiagram() {
             y1={ORBIT_CY}
             x2={ORBIT_CX + 188}
             y2={ORBIT_CY}
-            stroke="#121417"
+            stroke="currentColor"
             strokeOpacity={0.28}
             strokeWidth={1.5}
           />
@@ -279,7 +279,7 @@ export function HeroSystemDiagram() {
               <path
                 d={edge.path}
                 fill="none"
-                stroke="#121417"
+                stroke="currentColor"
                 strokeWidth={active ? 2.25 : 1.75}
                 strokeOpacity={active ? 1 : 0.42}
                 strokeDasharray={edge.kind === "metrics" ? "5 4" : undefined}
@@ -294,7 +294,7 @@ export function HeroSystemDiagram() {
                 <text
                   x="214"
                   y="194"
-                  fill="#5b616b"
+                  fill="var(--on-surface-variant)"
                   fontSize="10"
                   fontFamily="ui-monospace, monospace"
                   opacity={
@@ -326,13 +326,17 @@ export function HeroSystemDiagram() {
                 width={node.width}
                 height={node.height}
                 rx={12}
-                fill={active ? "rgba(18, 20, 23, 0.08)" : "#eef0f3"}
+                fill={
+                  active
+                    ? "color-mix(in srgb, var(--on-surface) 8%, transparent)"
+                    : "var(--surface-container-low)"
+                }
                 stroke={
                   active
-                    ? "#121417"
+                    ? "currentColor"
                     : connected
-                      ? "rgba(18, 20, 23, 0.55)"
-                      : "#c5cad1"
+                      ? "color-mix(in srgb, var(--on-surface) 55%, transparent)"
+                      : "var(--outline-variant)"
                 }
                 strokeWidth={1.5}
                 opacity={dimmed ? 0.45 : 1}
@@ -343,7 +347,9 @@ export function HeroSystemDiagram() {
                 y={node.y + node.height / 2 + 1}
                 textAnchor="middle"
                 dominantBaseline="middle"
-                fill={active ? "#121417" : dimmed ? "#5b616b" : "#121417"}
+                fill={
+                  dimmed ? "var(--on-surface-variant)" : "currentColor"
+                }
                 fontSize="12"
                 fontFamily="ui-monospace, monospace"
                 fontWeight={500}
@@ -360,7 +366,7 @@ export function HeroSystemDiagram() {
         {!prefersReducedMotion ? (
           <circle
             r={4.5}
-            fill="#121417"
+            fill="currentColor"
             className="hero-diagram-signal"
           >
             <animateMotion dur="8s" repeatCount="indefinite" rotate="auto">

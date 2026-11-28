@@ -3,6 +3,7 @@ import { ArrowRight, Menu } from "lucide-react"
 import { useLocation, useNavigate } from "react-router"
 import { AvailabilityDot } from "@/components/AvailabilityDot"
 import { Container } from "@/components/Container"
+import { ThemeToggle } from "@/components/ThemeToggle"
 import { Button } from "@/components/ui/button"
 import {
   Sheet,
@@ -80,6 +81,8 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-space-sm">
+          <ThemeToggle />
+
           <Button
             className="hidden rounded-xl px-4 py-2 sm:inline-flex"
             onClick={() => handleNavigate("#contact")}

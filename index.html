@@ -5,6 +5,25 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Ebadur Rahman — Software Engineer</title>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem("theme")
+          var preference =
+            stored === "light" || stored === "dark" || stored === "system"
+              ? stored
+              : "system"
+          var resolved =
+            preference === "system"
+              ? window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light"
+              : preference
+          document.documentElement.classList.toggle("dark", resolved === "dark")
+          document.documentElement.style.colorScheme = resolved
+        } catch (_) {}
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

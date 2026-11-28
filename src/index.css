@@ -50,6 +50,49 @@
   --radius: 0.5rem;
   --font-geist: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-jetbrains: "JetBrains Mono", ui-monospace, monospace;
+
+  color-scheme: light;
+}
+
+.dark {
+  --background: #0f1114;
+  --foreground: #f3f4f6;
+  --card: #1a1d21;
+  --card-foreground: #f3f4f6;
+  --popover: #1a1d21;
+  --popover-foreground: #f3f4f6;
+  --primary: #f3f4f6;
+  --primary-foreground: #121417;
+  --secondary: #2a2f36;
+  --secondary-foreground: #f3f4f6;
+  --muted: #24282e;
+  --muted-foreground: #9aa1ab;
+  --accent: #24282e;
+  --accent-foreground: #f3f4f6;
+  --destructive: #f07178;
+  --border: #2f343c;
+  --input: #2f343c;
+  --ring: #f3f4f6;
+
+  --surface: #0f1114;
+  --surface-dim: #0a0c0e;
+  --surface-bright: #1a1d21;
+  --surface-container-lowest: #1a1d21;
+  --surface-container-low: #24282e;
+  --surface-container: #2a2f36;
+  --surface-container-high: #343a42;
+  --surface-container-highest: #3e454e;
+  --on-surface: #f3f4f6;
+  --on-surface-variant: #9aa1ab;
+  --inverse-surface: #eef0f3;
+  --inverse-on-surface: #121417;
+  --outline: #7a828c;
+  --outline-variant: #3e454e;
+  --primary-container: #e4e7eb;
+  --on-primary-container: #121417;
+  --success: #34d399;
+
+  color-scheme: dark;
 }
 
 @theme inline {

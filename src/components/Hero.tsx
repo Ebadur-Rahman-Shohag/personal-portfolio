@@ -4,6 +4,7 @@ import { HeroSystemDiagram } from "@/components/HeroSystemDiagram"
 import { GitHubIcon, LinkedInIcon } from "@/components/SocialIcons"
 import { Button } from "@/components/ui/button"
 import { site } from "@/data/site"
+import { socialLinks } from "@/data/site"
 import { scrollToHash } from "@/lib/scroll"
 
 export function Hero() {
@@ -41,7 +42,9 @@ export function Hero() {
                 variant="outline"
                 className="rounded-xl border-surface-container bg-surface-container-lowest px-space-lg py-3"
                 size="lg"
-                onClick={() => scrollToHash("#resume")}
+                onClick={() => {
+                  window.open(socialLinks.find((social) => social.id === "resume")?.href, "_blank")
+                }}
               >
                 <Download className="size-4" />
                 Download Resume
@@ -50,7 +53,7 @@ export function Hero() {
 
             <div className="flex flex-wrap items-center gap-space-xs">
               <a
-                href="https://github.com"
+                href={`${socialLinks.find((social) => social.id === "github")?.href}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub Profile"
@@ -59,7 +62,7 @@ export function Hero() {
                 <GitHubIcon className="size-5" />
               </a>
               <a
-                href="https://linkedin.com"
+                href={`${socialLinks.find((social) => social.id === "linkedin")?.href}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn Profile"
@@ -68,7 +71,7 @@ export function Hero() {
                 <LinkedInIcon className="size-5" />
               </a>
               <a
-                href={`mailto:${site.email}`}
+                href={`${socialLinks.find((social) => social.id === "email")?.href}`}
                 aria-label={`Email ${site.name}`}
                 className="rounded-lg p-2 text-on-surface transition-all hover:bg-surface-container hover:text-primary"
               >
