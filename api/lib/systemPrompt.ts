@@ -1,4 +1,4 @@
-import { buildAssistantKnowledgePack } from "../../src/data/assistantKnowledge.ts"
+import { buildAssistantKnowledgePack } from "./knowledgePack.js"
 
 export function buildSystemPrompt(): string {
   const knowledge = buildAssistantKnowledgePack()

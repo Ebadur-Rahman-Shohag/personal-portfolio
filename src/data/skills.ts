@@ -1,4 +1,4 @@
-import type { SkillCategory } from "../types/portfolio.ts"
+import type { SkillCategory } from "../types/portfolio.js"
 
 export const skills: SkillCategory[] = [
   {

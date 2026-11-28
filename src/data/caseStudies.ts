@@ -1,4 +1,4 @@
-import type { CaseStudy } from "../types/portfolio.ts"
+import type { CaseStudy } from "../types/portfolio.js"
 
 export const caseStudies: CaseStudy[] = [
   {

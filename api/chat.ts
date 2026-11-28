@@ -1,12 +1,12 @@
 import { GoogleGenerativeAI } from "@google/generative-ai"
 import type { IncomingMessage, ServerResponse } from "node:http"
-import { rateLimit } from "./lib/rateLimit.ts"
-import { buildSystemPrompt } from "./lib/systemPrompt.ts"
+import { rateLimit } from "./lib/rateLimit.js"
+import { buildSystemPrompt } from "./lib/systemPrompt.js"
 import {
   ChatValidationError,
   validateChatRequest,
   type ChatMessage,
-} from "./lib/validateChatRequest.ts"
+} from "./lib/validateChatRequest.js"
 
 export const config = {
   maxDuration: 60,

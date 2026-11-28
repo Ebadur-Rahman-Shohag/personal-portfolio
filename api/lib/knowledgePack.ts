@@ -1,9 +1,9 @@
-import { about } from "./about.ts"
-import { caseStudies } from "./caseStudies.ts"
-import { experience } from "./experience.ts"
-import { projectSummaries } from "./projectSummaries.ts"
-import { site } from "./site.ts"
-import { skills } from "./skills.ts"
+import { about } from "../../src/data/about.js"
+import { caseStudies } from "../../src/data/caseStudies.js"
+import { experience } from "../../src/data/experience.js"
+import { projectSummaries } from "../../src/data/projectSummaries.js"
+import { site } from "../../src/data/site.js"
+import { skills } from "../../src/data/skills.js"
 
 export function buildAssistantKnowledgePack(): string {
   const identity = [
