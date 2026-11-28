@@ -7,20 +7,33 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { site } from "@/data/site"
+import { sendContactMessage } from "@/lib/sendContactMessage"
+
+type FormStatus = "idle" | "sending" | "sent" | "error"
 
 export function Contact() {
-  const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle")
+  const [status, setStatus] = useState<FormStatus>("idle")
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const form = event.currentTarget
+    const data = new FormData(form)
+
     setStatus("sending")
 
-    window.setTimeout(() => {
+    try {
+      await sendContactMessage({
+        name: String(data.get("name") ?? "").trim(),
+        email: String(data.get("email") ?? "").trim(),
+        subject: String(data.get("subject") ?? "").trim(),
+        message: String(data.get("message") ?? "").trim(),
+      })
       setStatus("sent")
       form.reset()
       window.setTimeout(() => setStatus("idle"), 5000)
-    }, 800)
+    } catch {
+      setStatus("error")
+    }
   }
 
   return (
@@ -127,7 +140,7 @@ export function Contact() {
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between pt-space-xs">
+                <div className="flex items-center justify-between gap-space-sm pt-space-xs">
                   <Button
                     type="submit"
                     disabled={status === "sending"}
@@ -144,15 +157,20 @@ export function Contact() {
                         : "Send Message"}
                     {status === "sent" ? (
                       <CheckCircle2 className="size-4" />
-                    ) : status === "idle" ? (
+                    ) : status === "sending" ? null : (
                       <Send className="size-4" />
-                    ) : null}
+                    )}
                   </Button>
                   {status === "sent" ? (
                     <div className="flex items-center gap-1 text-caption text-success">
                       <CheckCircle2 className="size-4" />
-                      Message queued successfully
+                      Message sent successfully
                     </div>
+                  ) : null}
+                  {status === "error" ? (
+                    <p className="text-caption text-destructive" role="alert">
+                      Couldn’t send. Please try again.
+                    </p>
                   ) : null}
                 </div>
               </form>
