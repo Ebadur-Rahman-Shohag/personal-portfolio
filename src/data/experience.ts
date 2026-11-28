@@ -1,4 +1,4 @@
-import type { ExperienceRole } from "@/types/portfolio"
+import type { ExperienceRole } from "../types/portfolio.ts"
 
 export const experience: ExperienceRole[] = [
   {

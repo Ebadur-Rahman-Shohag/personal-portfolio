@@ -1,4 +1,4 @@
-import type { NavLink, SocialLink } from "@/types/portfolio"
+import type { NavLink, SocialLink } from "../types/portfolio.ts"
 
 export const site = {
   name: "Ebadur Rahman",

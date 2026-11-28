@@ -1,12 +1,13 @@
 import { useRef, useState } from "react"
 import type { FormEvent } from "react"
 import { Bot, Send } from "lucide-react"
+import { AssistantMarkdown } from "@/components/AssistantMarkdown"
 import { Container } from "@/components/Container"
 import { SectionHeader } from "@/components/SectionHeader"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { getDemoReply, suggestedPrompts } from "@/lib/aiDemo"
-import { cn } from "@/lib/utils"
+import { suggestedPrompts } from "@/data/suggestedPrompts"
+import { ChatApiError, streamChat, type ChatApiMessage } from "@/lib/chatApi"
 
 type ChatMessage = {
   id: string
@@ -40,10 +41,13 @@ const initialMessages: ChatMessage[] = [
   },
 ]
 
+const MAX_API_MESSAGES = 10
+
 export function AiAssistant() {
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages)
+  const [apiMessages, setApiMessages] = useState<ChatApiMessage[]>([])
   const [input, setInput] = useState("")
-  const [isTyping, setIsTyping] = useState(false)
+  const [isStreaming, setIsStreaming] = useState(false)
   const threadRef = useRef<HTMLDivElement>(null)
   const messageIdRef = useRef(0)
 
@@ -52,8 +56,7 @@ export function AiAssistant() {
     return `${prefix}-${messageIdRef.current}`
   }
 
-  const appendAndScroll = (next: ChatMessage[]) => {
-    setMessages(next)
+  const scrollToBottom = () => {
     requestAnimationFrame(() => {
       if (threadRef.current) {
         threadRef.current.scrollTop = threadRef.current.scrollHeight
@@ -61,34 +64,88 @@ export function AiAssistant() {
     })
   }
 
-  const ask = (question: string) => {
+  const ask = async (question: string) => {
     const trimmed = question.trim()
-    if (!trimmed || isTyping) return
+    if (!trimmed || isStreaming) return
 
     const userMessage: ChatMessage = {
       id: nextMessageId("user"),
       role: "user",
       content: trimmed,
     }
+    const assistantId = nextMessageId("assistant")
+    const assistantMessage: ChatMessage = {
+      id: assistantId,
+      role: "assistant",
+      content: "",
+    }
 
-    appendAndScroll([...messages, userMessage])
+    const nextApiMessages = [
+      ...apiMessages,
+      { role: "user" as const, content: trimmed },
+    ].slice(-MAX_API_MESSAGES)
+
     setInput("")
-    setIsTyping(true)
+    setIsStreaming(true)
+    setApiMessages(nextApiMessages)
+    setMessages((prev) => [...prev, userMessage, assistantMessage])
+    scrollToBottom()
 
-    window.setTimeout(() => {
-      const reply: ChatMessage = {
-        id: nextMessageId("assistant"),
-        role: "assistant",
-        content: getDemoReply(trimmed),
+    let assembled = ""
+
+    try {
+      for await (const delta of streamChat(nextApiMessages)) {
+        assembled += delta
+        const snapshot = assembled
+        setMessages((prev) =>
+          prev.map((message) =>
+            message.id === assistantId
+              ? { ...message, content: snapshot }
+              : message,
+          ),
+        )
+        scrollToBottom()
       }
-      setIsTyping(false)
-      appendAndScroll([...messages, userMessage, reply])
-    }, 700)
+
+      if (!assembled.trim()) {
+        const fallback = "Couldn’t reach the assistant. Try again."
+        assembled = fallback
+        setMessages((prev) =>
+          prev.map((message) =>
+            message.id === assistantId
+              ? { ...message, content: fallback }
+              : message,
+          ),
+        )
+      }
+
+      setApiMessages((prev) =>
+        [
+          ...prev,
+          { role: "assistant" as const, content: assembled },
+        ].slice(-MAX_API_MESSAGES),
+      )
+    } catch (error) {
+      const message =
+        error instanceof ChatApiError
+          ? error.message
+          : "Couldn’t reach the assistant. Try again."
+
+      setApiMessages(apiMessages)
+      setMessages((prev) =>
+        prev.map((item) =>
+          item.id === assistantId ? { ...item, content: message } : item,
+        ),
+      )
+    } finally {
+      setIsStreaming(false)
+      scrollToBottom()
+    }
   }
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
-    ask(input)
+    void ask(input)
   }
 
   return (
@@ -135,19 +192,32 @@ export function AiAssistant() {
                     <Bot className="size-4" />
                   </div>
                   <div className="max-w-lg space-y-1 rounded-2xl rounded-tl-none border border-surface-container bg-surface-container-low p-space-md text-body-sm text-on-surface">
-                    <p className={cn(message.list ? "font-medium" : undefined)}>
-                      {message.content}
-                    </p>
-                    {message.list ? (
-                      <ul className="list-inside list-disc space-y-0.5 font-mono text-label-mono-sm text-on-surface-variant">
-                        {message.list.map((item) => (
-                          <li key={item}>{item}</li>
-                        ))}
-                      </ul>
+                    {message.content ? (
+                      message.list ? (
+                        <>
+                          <p className="font-medium">{message.content}</p>
+                          <ul className="list-inside list-disc space-y-0.5 font-mono text-label-mono-sm text-on-surface-variant">
+                            {message.list.map((item) => (
+                              <li key={item}>{item}</li>
+                            ))}
+                          </ul>
+                        </>
+                      ) : (
+                        <AssistantMarkdown content={message.content} />
+                      )
+                    ) : isStreaming ? (
+                      <span
+                        className="inline-flex items-center gap-1"
+                        aria-label="Assistant is typing"
+                      >
+                        <span className="size-1.5 animate-bounce rounded-full bg-on-surface-variant [animation-delay:0ms]" />
+                        <span className="size-1.5 animate-bounce rounded-full bg-on-surface-variant [animation-delay:150ms]" />
+                        <span className="size-1.5 animate-bounce rounded-full bg-on-surface-variant [animation-delay:300ms]" />
+                      </span>
                     ) : null}
                   </div>
                 </div>
-              )
+              ),
             )}
           </div>
 
@@ -160,8 +230,9 @@ export function AiAssistant() {
                 <button
                   key={prompt}
                   type="button"
-                  onClick={() => ask(prompt)}
-                  className="rounded-full border border-surface-container bg-surface-container px-3 py-1 text-left font-mono text-label-mono-sm text-on-surface transition-colors hover:bg-surface-container-high"
+                  disabled={isStreaming}
+                  onClick={() => void ask(prompt)}
+                  className="rounded-full border border-surface-container bg-surface-container px-3 py-1 text-left font-mono text-label-mono-sm text-on-surface transition-colors hover:bg-surface-container-high disabled:opacity-50"
                 >
                   {prompt}
                 </button>
@@ -175,11 +246,13 @@ export function AiAssistant() {
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
                 placeholder="Ask anything about Ebadur's engineering background..."
+                disabled={isStreaming}
                 className="h-auto rounded-xl border-surface-container bg-surface-container-lowest px-space-md py-2.5 shadow-sm"
               />
               <Button
                 type="submit"
                 size="icon"
+                disabled={isStreaming || !input.trim()}
                 className="size-auto shrink-0 rounded-xl px-4 py-2.5"
                 aria-label="Send query"
               >
@@ -188,9 +261,9 @@ export function AiAssistant() {
             </form>
             <div className="flex items-center justify-between px-1 pt-2">
               <span className="text-caption text-muted-foreground">
-                Press Enter to send • Answers appear instantly
+                Press Enter to send • Replies stream live from the assistant
               </span>
-              {isTyping ? (
+              {isStreaming ? (
                 <span className="flex items-center gap-1 text-caption text-primary">
                   <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
                   Assistant typing...
