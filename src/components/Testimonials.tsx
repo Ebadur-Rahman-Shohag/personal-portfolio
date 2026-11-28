@@ -22,14 +22,81 @@ const SNAP_FALLBACK_MS = TRANSITION_MS + 100
 const MD_QUERY = "(min-width: 768px)"
 const SLIDE_EASING = "cubic-bezier(0.25, 1, 0.5, 1)"
 
-function TestimonialCard({ item }: { item: Testimonial }) {
+function TestimonialCard({
+  item,
+  minHeight,
+  cardRef,
+  onExpandedChange,
+  onCollapsedLayoutChange,
+}: {
+  item: Testimonial
+  minHeight: number
+  cardRef: (element: HTMLElement | null) => void
+  onExpandedChange?: (expanded: boolean) => void
+  onCollapsedLayoutChange?: () => void
+}) {
+  const quoteRef = useRef<HTMLParagraphElement>(null)
+  const onCollapsedLayoutChangeRef = useRef(onCollapsedLayoutChange)
+  const [expanded, setExpanded] = useState(false)
+  const [canExpand, setCanExpand] = useState(false)
+
+  onCollapsedLayoutChangeRef.current = onCollapsedLayoutChange
+
+  useLayoutEffect(() => {
+    const quote = quoteRef.current
+    if (!quote || expanded) return
+
+    const measure = () => {
+      const nextCanExpand = quote.scrollHeight > quote.clientHeight + 1
+      setCanExpand((current) => {
+        if (current !== nextCanExpand) {
+          queueMicrotask(() => onCollapsedLayoutChangeRef.current?.())
+        }
+        return nextCanExpand
+      })
+    }
+
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(quote)
+    return () => observer.disconnect()
+  }, [item.quote, expanded])
+
+  const toggleExpanded = () => {
+    setExpanded((current) => {
+      const next = !current
+      onExpandedChange?.(next)
+      return next
+    })
+  }
+
   return (
-    <article className="flex h-full flex-col justify-between rounded-2xl bg-surface-container-lowest p-space-lg shadow-sm transition-shadow duration-200 hover:shadow-md">
+    <article
+      ref={cardRef}
+      className="flex w-full flex-col justify-between rounded-2xl bg-surface-container-lowest p-space-lg shadow-sm transition-shadow duration-200 hover:shadow-md"
+      style={minHeight > 0 ? { minHeight } : undefined}
+    >
       <div className="space-y-space-sm">
         <Quote className="size-7 text-primary" />
-        <p className="text-body-base leading-relaxed text-on-surface-variant italic">
+        <p
+          ref={quoteRef}
+          className={cn(
+            "text-body-base leading-relaxed text-on-surface-variant italic",
+            !expanded && "line-clamp-5"
+          )}
+        >
           “{item.quote}”
         </p>
+        {canExpand || expanded ? (
+          <button
+            type="button"
+            onClick={toggleExpanded}
+            aria-expanded={expanded}
+            className="text-caption font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {expanded ? "Show less" : "Read more"}
+          </button>
+        ) : null}
       </div>
       <div className="mt-space-md flex items-center gap-space-sm border-t border-surface-container-low pt-space-md">
         <div className="flex size-10 items-center justify-center rounded-full bg-primary/10 font-mono text-[14px] font-bold text-primary">
@@ -47,20 +114,83 @@ function TestimonialCard({ item }: { item: Testimonial }) {
 function TestimonialPage({
   items,
   width,
+  onExpandedChange,
 }: {
   items: Testimonial[]
   width: number
+  onExpandedChange?: (expanded: boolean) => void
 }) {
+  const cardRefs = useRef<Array<HTMLElement | null>>([])
+  const pageExpandedCountRef = useRef(0)
+  const [pageExpandedCount, setPageExpandedCount] = useState(0)
+  const [equalMinHeight, setEqualMinHeight] = useState(0)
+  const [isMeasuring, setIsMeasuring] = useState(true)
+  const [layoutVersion, setLayoutVersion] = useState(0)
+
+  pageExpandedCountRef.current = pageExpandedCount
+
+  const appliedMinHeight =
+    isMeasuring || equalMinHeight === 0 ? 0 : equalMinHeight
+
+  const handleCollapsedLayoutChange = () => {
+    if (pageExpandedCountRef.current > 0) return
+    setLayoutVersion((current) => current + 1)
+  }
+
+  const handleCardExpandedChange = (expanded: boolean) => {
+    setPageExpandedCount((current) => {
+      const next = Math.max(0, current + (expanded ? 1 : -1))
+      if (next === 0) {
+        setIsMeasuring(true)
+      }
+      return next
+    })
+    onExpandedChange?.(expanded)
+  }
+
+  useLayoutEffect(() => {
+    cardRefs.current = cardRefs.current.slice(0, items.length)
+  }, [items.length])
+
+  useLayoutEffect(() => {
+    if (pageExpandedCount > 0 || width <= 0) return
+    setIsMeasuring(true)
+  }, [items, width, layoutVersion, pageExpandedCount])
+
+  useLayoutEffect(() => {
+    if (!isMeasuring || pageExpandedCount > 0 || width <= 0) return
+
+    const cards = cardRefs.current.filter(Boolean) as HTMLElement[]
+    if (cards.length === 0) return
+
+    let tallest = 0
+    for (const card of cards) {
+      tallest = Math.max(tallest, Math.ceil(card.getBoundingClientRect().height))
+    }
+
+    setEqualMinHeight(tallest)
+    setIsMeasuring(false)
+  }, [isMeasuring, items, width, pageExpandedCount])
+
   return (
     <div
-      className="grid shrink-0 grid-cols-1 gap-space-lg md:grid-cols-3"
+      className="grid shrink-0 grid-cols-1 items-start gap-space-lg md:grid-cols-3"
       style={{
         width: width > 0 ? width : "100%",
         flex: width > 0 ? `0 0 ${width}px` : "0 0 100%",
       }}
     >
-      {items.map((item) => (
-        <TestimonialCard key={item.id} item={item} />
+      {items.map((item, index) => (
+        <TestimonialCard
+          key={item.id}
+          item={item}
+          minHeight={appliedMinHeight}
+          cardRef={(element) => {
+            cardRefs.current[index] = element
+          }}
+          onExpandedChange={handleCardExpandedChange}
+          onCollapsedLayoutChange={handleCollapsedLayoutChange}
+        />
       ))}
     </div>
   )
@@ -94,6 +224,7 @@ export function Testimonials() {
   const [viewportWidth, setViewportWidth] = useState(0)
   const [minHeight, setMinHeight] = useState(0)
   const [transitionEnabled, setTransitionEnabled] = useState(true)
+  const [expandedCount, setExpandedCount] = useState(0)
 
   const viewportRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
@@ -105,7 +236,7 @@ export function Testimonials() {
   pageCountRef.current = pageCount
   canLoopRef.current = canLoop
 
-  const paused = hovered || tabHidden
+  const paused = hovered || tabHidden || expandedCount > 0
   const effectiveIndex = Math.min(slideIndex, maxSlideIndex)
   const activePage =
     canLoop && effectiveIndex >= pageCount
@@ -142,16 +273,22 @@ export function Testimonials() {
     resetAutoplayTimer()
   }
 
+  const handleExpandedChange = (expanded: boolean) => {
+    setExpandedCount((current) => Math.max(0, current + (expanded ? 1 : -1)))
+    resetAutoplayTimer()
+  }
+
   useLayoutEffect(() => {
     const viewport = viewportRef.current
+    const track = trackRef.current
     if (!viewport) return
 
     const update = () => {
       setViewportWidth(viewport.clientWidth)
-      const track = trackRef.current
-      if (!track) return
+      const trackElement = trackRef.current
+      if (!trackElement) return
       let tallest = 0
-      for (const child of track.children) {
+      for (const child of trackElement.children) {
         tallest = Math.max(tallest, (child as HTMLElement).offsetHeight)
       }
       setMinHeight(tallest)
@@ -160,6 +297,7 @@ export function Testimonials() {
     update()
     const observer = new ResizeObserver(update)
     observer.observe(viewport)
+    if (track) observer.observe(track)
     return () => observer.disconnect()
   }, [pages, canLoop])
 
@@ -221,6 +359,7 @@ export function Testimonials() {
   useEffect(() => {
     setTransitionEnabled(false)
     setSlideIndex(0)
+    setExpandedCount(0)
     setAutoplayNonce((current) => current + 1)
     enableTransitionSoon()
   }, [pageSize, pageCount])
@@ -284,6 +423,7 @@ export function Testimonials() {
                   key={pageIndex}
                   items={pageItems}
                   width={viewportWidth}
+                  onExpandedChange={handleExpandedChange}
                 />
               ))}
               {canLoop && pages[0] ? (
@@ -291,6 +431,7 @@ export function Testimonials() {
                   key="loop-clone"
                   items={pages[0]}
                   width={viewportWidth}
+                  onExpandedChange={handleExpandedChange}
                 />
               ) : null}
             </div>
