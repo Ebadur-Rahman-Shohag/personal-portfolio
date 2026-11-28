@@ -7,7 +7,6 @@ export const site = {
   location: "Based in Bangladesh · UTC+6",
   tagline:
     "Software engineer — full-stack products, LLM apps, and clean architecture.",
-  availabilityShort: "Available for select opportunities",
   availabilityContact: "Open to a few roles and projects",
   contactEyebrow: "Get in touch",
   contactHeading: "Have a project or role in mind?",

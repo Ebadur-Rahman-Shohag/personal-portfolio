@@ -20,27 +20,32 @@ const ADVANCE_MS = 6000
 const TRANSITION_MS = 800
 const SNAP_FALLBACK_MS = TRANSITION_MS + 100
 const MD_QUERY = "(min-width: 768px)"
+const FINE_HOVER_QUERY = "(hover: hover) and (pointer: fine)"
 const SLIDE_EASING = "cubic-bezier(0.25, 1, 0.5, 1)"
 
 function TestimonialCard({
   item,
   minHeight,
+  isPageActive,
   cardRef,
   onExpandedChange,
   onCollapsedLayoutChange,
 }: {
   item: Testimonial
   minHeight: number
+  isPageActive: boolean
   cardRef: (element: HTMLElement | null) => void
   onExpandedChange?: (expanded: boolean) => void
   onCollapsedLayoutChange?: () => void
 }) {
   const quoteRef = useRef<HTMLParagraphElement>(null)
   const onCollapsedLayoutChangeRef = useRef(onCollapsedLayoutChange)
+  const onExpandedChangeRef = useRef(onExpandedChange)
   const [expanded, setExpanded] = useState(false)
   const [canExpand, setCanExpand] = useState(false)
 
   onCollapsedLayoutChangeRef.current = onCollapsedLayoutChange
+  onExpandedChangeRef.current = onExpandedChange
 
   useLayoutEffect(() => {
     const quote = quoteRef.current
@@ -61,6 +66,12 @@ function TestimonialCard({
     observer.observe(quote)
     return () => observer.disconnect()
   }, [item.quote, expanded])
+
+  useEffect(() => {
+    if (isPageActive || !expanded) return
+    setExpanded(false)
+    onExpandedChangeRef.current?.(false)
+  }, [isPageActive, expanded])
 
   const toggleExpanded = () => {
     setExpanded((current) => {
@@ -114,10 +125,12 @@ function TestimonialCard({
 function TestimonialPage({
   items,
   width,
+  isActive,
   onExpandedChange,
 }: {
   items: Testimonial[]
   width: number
+  isActive: boolean
   onExpandedChange?: (expanded: boolean) => void
 }) {
   const cardRefs = useRef<Array<HTMLElement | null>>([])
@@ -185,6 +198,7 @@ function TestimonialPage({
           key={item.id}
           item={item}
           minHeight={appliedMinHeight}
+          isPageActive={isActive}
           cardRef={(element) => {
             cardRefs.current[index] = element
           }}
@@ -203,6 +217,7 @@ function isTrackTransformEnd(propertyName: string) {
 export function Testimonials() {
   const prefersReducedMotion = usePrefersReducedMotion()
   const isDesktop = useMediaQuery(MD_QUERY)
+  const canHoverPause = useMediaQuery(FINE_HOVER_QUERY)
   const pageSize = isDesktop ? 3 : 1
   const pageCount = Math.max(1, Math.ceil(testimonials.length / pageSize))
   const canLoop = pageCount > 1 && !prefersReducedMotion
@@ -231,12 +246,13 @@ export function Testimonials() {
   const slideIndexRef = useRef(slideIndex)
   const pageCountRef = useRef(pageCount)
   const canLoopRef = useRef(canLoop)
+  const transitionEnableTokenRef = useRef(0)
 
   slideIndexRef.current = slideIndex
   pageCountRef.current = pageCount
   canLoopRef.current = canLoop
 
-  const paused = hovered || tabHidden || expandedCount > 0
+  const paused = (canHoverPause && hovered) || tabHidden || expandedCount > 0
   const effectiveIndex = Math.min(slideIndex, maxSlideIndex)
   const activePage =
     canLoop && effectiveIndex >= pageCount
@@ -248,12 +264,18 @@ export function Testimonials() {
   }
 
   const enableTransitionSoon = () => {
+    const token = transitionEnableTokenRef.current + 1
+    transitionEnableTokenRef.current = token
+
+    const enable = () => {
+      if (transitionEnableTokenRef.current !== token) return
+      setTransitionEnabled(true)
+    }
+
     requestAnimationFrame(() => {
-      setTransitionEnabled(true)
+      requestAnimationFrame(enable)
     })
-    window.setTimeout(() => {
-      setTransitionEnabled(true)
-    }, 0)
+    window.setTimeout(enable, 32)
   }
 
   const snapToStart = () => {
@@ -266,9 +288,11 @@ export function Testimonials() {
   }
 
   const healSlider = () => {
-    setTransitionEnabled(true)
+    setHovered(false)
     if (canLoopRef.current && slideIndexRef.current >= pageCountRef.current) {
       snapToStart()
+    } else {
+      setTransitionEnabled(true)
     }
     resetAutoplayTimer()
   }
@@ -300,6 +324,10 @@ export function Testimonials() {
     if (track) observer.observe(track)
     return () => observer.disconnect()
   }, [pages, canLoop])
+
+  useEffect(() => {
+    if (!canHoverPause) setHovered(false)
+  }, [canHoverPause])
 
   useEffect(() => {
     const onVisibilityChange = () => {
@@ -335,6 +363,13 @@ export function Testimonials() {
 
       if (slideIndexRef.current >= pageCount) {
         snapToStart()
+        const token = transitionEnableTokenRef.current
+        window.setTimeout(() => {
+          if (transitionEnableTokenRef.current !== token) return
+          if (slideIndexRef.current !== 0) return
+          setTransitionEnabled(true)
+          setSlideIndex(1)
+        }, 48)
         return
       }
 
@@ -360,6 +395,7 @@ export function Testimonials() {
     setTransitionEnabled(false)
     setSlideIndex(0)
     setExpandedCount(0)
+    setHovered(false)
     setAutoplayNonce((current) => current + 1)
     enableTransitionSoon()
   }, [pageSize, pageCount])
@@ -400,7 +436,9 @@ export function Testimonials() {
             ref={viewportRef}
             className="overflow-hidden"
             style={minHeight ? { minHeight } : undefined}
-            onMouseEnter={() => setHovered(true)}
+            onMouseEnter={() => {
+              if (canHoverPause) setHovered(true)
+            }}
             onMouseLeave={() => setHovered(false)}
           >
             <div
@@ -423,6 +461,7 @@ export function Testimonials() {
                   key={pageIndex}
                   items={pageItems}
                   width={viewportWidth}
+                  isActive={pageIndex === activePage && slideIndex < pageCount}
                   onExpandedChange={handleExpandedChange}
                 />
               ))}
@@ -431,6 +470,7 @@ export function Testimonials() {
                   key="loop-clone"
                   items={pages[0]}
                   width={viewportWidth}
+                  isActive={false}
                   onExpandedChange={handleExpandedChange}
                 />
               ) : null}

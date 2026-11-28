@@ -90,7 +90,7 @@ export function Hero() {
             <ArrowDown className="size-4 animate-bounce text-primary" />
             <span>{site.scrollHint}</span>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="hidden flex-wrap items-center gap-2 sm:flex">
             <span className="font-mono text-label-mono-sm font-medium text-on-surface">
               Core focuses:
             </span>

@@ -1,7 +1,6 @@
 import { useState } from "react"
 import { ArrowRight, Menu } from "lucide-react"
 import { useLocation, useNavigate } from "react-router"
-import { AvailabilityDot } from "@/components/AvailabilityDot"
 import { Container } from "@/components/Container"
 import { ThemeToggle } from "@/components/ThemeToggle"
 import { Button } from "@/components/ui/button"
@@ -109,12 +108,6 @@ export function Navbar() {
                 <SheetTitle>{site.name}</SheetTitle>
               </SheetHeader>
               <div className="flex flex-col gap-2 px-4 pb-4">
-                <div className="mb-2 flex items-center gap-2 rounded-xl border border-surface-container bg-surface-container-low px-3 py-2">
-                  <AvailabilityDot />
-                  <span className="font-mono text-label-mono-sm text-on-surface">
-                    {site.availabilityShort}
-                  </span>
-                </div>
                 {navLinks.map((link) => (
                   <button
                     key={link.id}
