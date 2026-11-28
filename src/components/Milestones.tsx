@@ -26,7 +26,7 @@ export function Milestones() {
         <SectionHeader
           eyebrow="MILESTONES"
           title="Recognition and achievements"
-          description="Formal credentials, hackathon distinctions, and contributions to technical ecosystems."
+          description="Professional and personal recognition, awards, and milestones."
         />
 
         <div className="grid grid-cols-1 gap-space-lg md:grid-cols-3">

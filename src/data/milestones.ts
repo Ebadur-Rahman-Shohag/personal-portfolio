@@ -1,33 +1,37 @@
-import certImage from "@/assets/milestones/cert.svg"
+import internSep2025 from "@/assets/milestones/intern-of-the-month-sep-2025.png"
+import pomApr2026 from "@/assets/milestones/performer-of-the-month-apr-2026.png"
+import pomJul2026 from "@/assets/milestones/performer-of-the-month-jul-2026.png"
 import type { Milestone } from "@/types/portfolio"
 
 export const milestones: Milestone[] = [
   {
-    id: "cert",
-    year: "[Year]",
-    title: "[Cloud & Architecture Certification Placeholder]",
-    issuer: "Issuing Authority / Cloud Provider",
+    id: "pom-jul-2026",
+    year: "2026",
+    title: "Performer of the Month",
+    issuer: "SJ Innovation LLC · July 2026",
     description:
-      "Verified foundational mastery of distributed system topologies, multi-region failovers, and cloud security frameworks.",
-    icon: "verified",
-    credentialImage: certImage,
-  },
-  {
-    id: "hackathon",
-    year: "[Year]",
-    title: "[National / Collegiate Hackathon Winner or Finalist Placeholder]",
-    issuer: "[Organizing Body / Event Name]",
-    description:
-      "Engineered and presented a functional prototype solution within 36 continuous sprint hours to a panel of senior engineers.",
+      "Recognized for outstanding contributions, dedication, and consistent delivery alongside the engineering team.",
     icon: "trophy",
+    credentialImage: pomJul2026,
   },
   {
-    id: "oss",
-    year: "[Year]",
-    title: "[Open Source Contributor / Technical Speaker Placeholder]",
-    issuer: "[Community / Platform]",
+    id: "pom-apr-2026",
+    year: "2026",
+    title: "Performer of the Month",
+    issuer: "SJ Innovation LLC · April 2026",
     description:
-      "Contributed critical bug fixes, improved documentation clarity, and authored technical writeups for developer collectives.",
-    icon: "book",
+      "Acknowledged for hard work, commitment, and positive impact on product and team outcomes.",
+    icon: "trophy",
+    credentialImage: pomApr2026,
+  },
+  {
+    id: "intern-sep-2025",
+    year: "2025",
+    title: "Intern of the Month",
+    issuer: "SJ Innovation LLC · September 2025",
+    description:
+      "Named Intern of the Month for outstanding performance during the internship period.",
+    icon: "verified",
+    credentialImage: internSep2025,
   },
 ]

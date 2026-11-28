@@ -68,7 +68,7 @@ export function CredentialLightbox({
         <img
           src={src}
           alt={title}
-          className="max-h-[min(80vh,720px)] w-full rounded-xl object-contain bg-surface-container-lowest"
+          className="max-h-[min(80vh,720px)] w-full object-contain shadow-lg"
         />
       </div>
     </div>

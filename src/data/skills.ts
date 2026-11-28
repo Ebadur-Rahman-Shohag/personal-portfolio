@@ -19,8 +19,8 @@ export const skills: SkillCategory[] = [
     skills: [
       { name: "React", emphasized: true },
       { name: "Next.js", emphasized: true },
-      { name: "Tailwind CSS" },
-      { name: "State Management" },
+      { name: "Tailwind CSS", emphasized: true },
+      { name: "State Management", emphasized: true },
     ],
   },
   {
@@ -29,7 +29,7 @@ export const skills: SkillCategory[] = [
     icon: "backend",
     skills: [
       { name: "Node.js", emphasized: true },
-      { name: "Express.js" },
+      { name: "Express.js", emphasized: true },
       { name: "REST APIs", emphasized: true },
       { name: "GraphQL" },
     ],
@@ -40,7 +40,7 @@ export const skills: SkillCategory[] = [
     icon: "databases",
     skills: [
       { name: "PostgreSQL", emphasized: true },
-      { name: "MongoDB" },
+      { name: "MongoDB", emphasized: true },
       { name: "Supabase", emphasized: true },
       { name: "Redis" },
     ],
@@ -50,7 +50,7 @@ export const skills: SkillCategory[] = [
     title: "Tools & DevOps",
     icon: "tools",
     skills: [
-      { name: "Git / GitHub" },
+      { name: "Git / GitHub", emphasized: true },
       { name: "Docker", emphasized: true },
       { name: "AWS" },
       { name: "Linux" },
