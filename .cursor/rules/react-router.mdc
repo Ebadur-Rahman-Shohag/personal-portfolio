@@ -1,0 +1,49 @@
+---
+description: React Router data mode routing conventions
+globs: src/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# React Router (Data Mode)
+
+Use React Router **data mode** only: `createBrowserRouter` + `RouterProvider`.
+Docs: https://reactrouter.com/start/data/installation
+
+## Setup
+- Package: `react-router` (not legacy `react-router-dom` v5 APIs).
+- Create the router **once outside** the React tree. Never store the router in component state.
+- Render with `RouterProvider` from `react-router/dom`.
+
+```jsx
+import { createBrowserRouter } from "react-router"
+import { RouterProvider } from "react-router/dom"
+
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <RootLayout />,
+    errorElement: <RouteError />,
+    children: [
+      { index: true, element: <HomePage /> },
+      { path: "projects/:id", element: <ProjectPage />, loader: projectLoader },
+    ],
+  },
+])
+
+// main.tsx
+createRoot(document.getElementById("root")!).render(
+  <RouterProvider router={router} />
+)
+```
+
+## Routing patterns
+- Put route config in `src/routes/` (e.g. `src/routes/index.tsx`) or `src/router.tsx`.
+- Put page components in `src/pages/` (or `src/routes/` colocated). Keep pages thin.
+- Use nested routes + `<Outlet />` for shared layouts (nav/footer).
+- Prefer `loader` / `action` / `useLoaderData` / `useFetcher` for route data over ad-hoc `useEffect` fetching in pages.
+- Use `Link` / `NavLink` for navigation; avoid raw `<a>` for internal routes.
+- Define `errorElement` on routes for failures; use `useRouteError` in error UI.
+
+## Do not
+- Do not use BrowserRouter / Routes / Route declarative mode for new routing.
+- Do not fetch the same route data twice (loader + duplicate useEffect).

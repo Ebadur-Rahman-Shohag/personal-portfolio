@@ -1,0 +1,44 @@
+---
+description: Core software engineering principles for clean, maintainable code
+alwaysApply: true
+---
+
+# Software Engineering Standards
+
+## Clarity first
+- Write simple, human-readable code a teammate can understand in one pass.
+- Prefer clear names over clever abstractions. Name by intent (`getProjects`, not `getData`).
+- Keep functions small and focused on one job.
+- Avoid deep nesting; use early returns and guard clauses.
+
+## DRY (Don't Repeat Yourself)
+- Extract duplicated logic into a shared function, hook, or component after it appears twice.
+- Do not copy-paste JSX, class strings, or business logic across files.
+- Share constants and config in one place (`src/lib/` or colocated `constants.js`).
+
+## KISS & YAGNI
+- Solve the current need only. Do not add unused props, configs, or abstractions "for later".
+- Prefer the simplest working solution over premature generalization.
+- Delete dead code; do not leave commented-out blocks.
+
+## Single responsibility
+- One module/component = one clear purpose.
+- Separate UI presentation from data/helpers when mixing them hurts readability.
+- Keep side effects (fetch, DOM, storage) out of pure render paths when possible.
+
+## Structure & readability
+- Order files: imports → constants → helpers → component → exports.
+- Prefer explicit code over magic. No unexplained numbers or stringly flags.
+- Match existing project patterns before inventing new ones.
+
+```js
+// ❌ BAD — unclear, duplicated, mixed concerns
+function Section() {
+  return <div className="p-8 bg-white rounded-xl shadow">{/* copy-pasted markup */}</div>
+}
+
+// ✅ GOOD — named, reusable, one job
+function Card({ children }) {
+  return <div className="p-8 bg-white rounded-xl shadow">{children}</div>
+}
+```

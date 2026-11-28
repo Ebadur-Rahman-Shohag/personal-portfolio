@@ -1,0 +1,30 @@
+---
+description: SEO, safe links, assets, and shadcn/JS-TS conventions
+globs: src/**/*.{ts,tsx,html,css}
+alwaysApply: false
+---
+
+# SEO, Security, Assets & Tooling
+
+## SEO / document head
+- Each public route should have a clear document title and meta description.
+- Prefer a small head helper (e.g. `react-router` handle + document effect, or a tiny `PageMeta` component) over scattered `document.title` calls.
+- Add Open Graph basics (`title`, `description`, `image`) for shareable pages when content is ready.
+- Use meaningful link text; avoid “click here”.
+
+## Safe links & HTML
+- Internal navigation: `Link` / `NavLink` only.
+- External links: `target="_blank"` and `rel="noopener noreferrer"`.
+- Do not use `dangerouslySetInnerHTML` unless content is trusted and sanitized.
+- Never commit secrets; use `import.meta.env.VITE_*` for public env vars only.
+
+## Assets
+- Import hashed images from `src/assets/` when bundled by Vite.
+- Put stable static files (favicon, `robots.txt`, untouched downloads) in `public/`.
+- Prefer compressed modern formats (WebP/AVIF when available); keep file sizes reasonable for a portfolio.
+- Always provide useful `alt` text for content images.
+
+## shadcn workflow
+- Add primitives with the shadcn CLI into `src/components/ui/`.
+- Treat `src/components/ui/*` as design-system primitives; build feature UI on top, don’t fork copies elsewhere.
+- Reuse `Button` and other ui components before creating custom equivalents.

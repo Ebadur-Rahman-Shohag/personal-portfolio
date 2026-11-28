@@ -1,0 +1,200 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* Ink + cool gray */
+  --background: #f7f8fa;
+  --foreground: #121417;
+  --card: #ffffff;
+  --card-foreground: #121417;
+  --popover: #ffffff;
+  --popover-foreground: #121417;
+  --primary: #121417;
+  --primary-foreground: #ffffff;
+  --secondary: #e4e7eb;
+  --secondary-foreground: #121417;
+  --muted: #eef0f3;
+  --muted-foreground: #5b616b;
+  --accent: #eef0f3;
+  --accent-foreground: #121417;
+  --destructive: #ba1a1a;
+  --border: #e2e5e9;
+  --input: #e2e5e9;
+  --ring: #121417;
+
+  /* Design-system surfaces */
+  --surface: #f7f8fa;
+  --surface-dim: #ced3d9;
+  --surface-bright: #f7f8fa;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #eef0f3;
+  --surface-container: #e2e5e9;
+  --surface-container-high: #d8dce1;
+  --surface-container-highest: #ced3d9;
+  --on-surface: #121417;
+  --on-surface-variant: #5b616b;
+  --inverse-surface: #1a1d21;
+  --inverse-on-surface: #f3f4f6;
+  --outline: #8b929c;
+  --outline-variant: #c5cad1;
+  --primary-container: #2a2f36;
+  --on-primary-container: #ffffff;
+  --success: #10b981;
+
+  --radius: 0.5rem;
+  --font-geist: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-jetbrains: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-surface: var(--surface);
+  --color-surface-dim: var(--surface-dim);
+  --color-surface-bright: var(--surface-bright);
+  --color-surface-container-lowest: var(--surface-container-lowest);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-container-highest: var(--surface-container-highest);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-inverse-surface: var(--inverse-surface);
+  --color-inverse-on-surface: var(--inverse-on-surface);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-success: var(--success);
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-full: 9999px;
+
+  --spacing-space-xs: 0.25rem;
+  --spacing-space-sm: 0.5rem;
+  --spacing-space-md: 1rem;
+  --spacing-space-lg: 1.5rem;
+  --spacing-space-xl: 2rem;
+  --spacing-space-2xl: 3rem;
+  --spacing-space-3xl: 4rem;
+  --spacing-space-4xl: 6rem;
+  --spacing-gutter-sm: 1rem;
+  --spacing-gutter: 1.5rem;
+  --spacing-gutter-lg: 2rem;
+  --spacing-margin: 1.5rem;
+  --spacing-margin-tablet: 2rem;
+  --spacing-margin-desktop: 4rem;
+
+  --font-sans: var(--font-geist);
+  --font-mono: var(--font-jetbrains);
+
+  --text-display-hero: 3.5rem;
+  --text-display-hero--line-height: 4rem;
+  --text-display-hero--letter-spacing: -0.03em;
+  --text-display-hero--font-weight: 700;
+  --text-display-hero-mobile: 2.375rem;
+  --text-display-hero-mobile--line-height: 2.875rem;
+  --text-display-hero-mobile--letter-spacing: -0.025em;
+  --text-display-hero-mobile--font-weight: 700;
+  --text-headline-lg: 2.25rem;
+  --text-headline-lg--line-height: 2.75rem;
+  --text-headline-lg--letter-spacing: -0.02em;
+  --text-headline-lg--font-weight: 700;
+  --text-headline-md: 1.75rem;
+  --text-headline-md--line-height: 2.25rem;
+  --text-headline-md--letter-spacing: -0.015em;
+  --text-headline-md--font-weight: 600;
+  --text-headline-sm: 1.375rem;
+  --text-headline-sm--line-height: 1.875rem;
+  --text-headline-sm--letter-spacing: -0.01em;
+  --text-headline-sm--font-weight: 600;
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.75rem;
+  --text-body-lg--letter-spacing: -0.005em;
+  --text-body-base: 1rem;
+  --text-body-base--line-height: 1.625rem;
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.375rem;
+  --text-label-mono: 0.8125rem;
+  --text-label-mono--line-height: 1.125rem;
+  --text-label-mono--letter-spacing: 0.01em;
+  --text-label-mono--font-weight: 500;
+  --text-label-mono-sm: 0.6875rem;
+  --text-label-mono-sm--line-height: 1rem;
+  --text-label-mono-sm--letter-spacing: 0.02em;
+  --text-label-mono-sm--font-weight: 500;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-caption--letter-spacing: 0.01em;
+  --text-caption--font-weight: 500;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+}
+
+@keyframes hero-diagram-orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hero-diagram-orbits {
+  transform-box: view-box;
+  transform-origin: 210px 150px;
+}
+
+.hero-diagram-orbits-spin {
+  animation: hero-diagram-orbit-spin 32s linear infinite;
+}
+
+.hero-diagram-signal {
+  transition: opacity 200ms ease;
+}
+
+.hero-diagram-is-hovering .hero-diagram-signal {
+  opacity: 0.35;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-diagram-orbits-spin {
+    animation: none;
+  }
+}

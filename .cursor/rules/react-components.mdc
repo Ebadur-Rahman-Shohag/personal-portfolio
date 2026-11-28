@@ -1,0 +1,55 @@
+---
+description: React component and hooks conventions for reusable, readable UI
+globs: src/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# React Component Rules
+
+## Components
+- Use functional components only (`.tsx`).
+- Extract reusable UI into `src/components/` (feature) or `src/components/ui/` (primitives).
+- One component per file. Name the file after the component (`ProjectCard.tsx`).
+- Keep components presentational when possible; pass data via props.
+- Prefer composition (`children`, slots) over giant prop lists.
+
+## Reuse before rewrite
+- Before creating UI, check `src/components/ui/` (shadcn) and existing feature components.
+- Build shared pieces (Button, Section, Heading) once; consume everywhere.
+- Extract repeated markup into a component; extract repeated logic into a custom hook (`src/hooks/`).
+
+## Hooks & state
+- Keep state as local as possible. Lift only when siblings must share it.
+- Simple local state → `useState`. Complex related transitions → `useReducer`.
+- Shared cross-tree state → Context API (`src/context/`). Route data → React Router loaders.
+- Custom hooks start with `use` and encapsulate one concern (`useMediaQuery`, `useScrollSpy`).
+- Do not put derived values in state; compute them during render.
+- Prefer controlled patterns for forms/inputs when parent needs the value.
+- See `state-and-context.mdc`, `react-router.mdc`, and `effects-and-performance.mdc` for full rules.
+
+## Props & API design
+- Use descriptive prop names (`title`, `onSubmit`, `isLoading`).
+- Provide sensible defaults; avoid required props that callers always pass the same way.
+- Destructure props at the top of the component for clarity.
+
+```jsx
+// ❌ BAD — monolithic, non-reusable
+function App() {
+  return (
+    <section className="py-20 px-6">
+      <h2 className="text-3xl font-bold mb-4">Projects</h2>
+      {/* 80 lines of one-off markup */}
+    </section>
+  )
+}
+
+// ✅ GOOD — composed from reusable pieces
+function App() {
+  return (
+    <Section>
+      <SectionHeading title="Projects" />
+      <ProjectGrid projects={projects} />
+    </Section>
+  )
+}
+```

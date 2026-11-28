@@ -1,0 +1,24 @@
+---
+description: useEffect discipline, list keys, and frontend performance
+globs: src/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Effects & Performance
+
+## useEffect
+- Use `useEffect` for syncing with external systems (DOM, subscriptions, non-route APIs)—not for derived state.
+- Prefer React Router `loader`/`action` over `useEffect` + `fetch` for route data.
+- Always return a cleanup function for listeners, timers, and subscriptions.
+- List every reactive value used inside the effect in the dependency array. Do not silence exhaustive-deps without a clear reason.
+- Do not set state in an effect just to mirror props; compute during render instead.
+
+## Lists & rendering
+- Give stable, unique `key`s to list items (prefer ids, not array index unless the list is static).
+- Do not add `memo` / `useMemo` / `useCallback` by default—only after a measured need or hot path.
+- Keep components pure: same props → same UI. Side effects stay in effects, handlers, or route actions.
+
+## Loading performance
+- Lazy-load route pages with `React.lazy` + `Suspense` or React Router lazy route modules when pages grow.
+- Mark below-the-fold images with `loading="lazy"` and set explicit width/height (or aspect ratio) to reduce CLS.
+- Avoid shipping large unused libraries; prefer existing stack (Lucide, shadcn) before new deps.

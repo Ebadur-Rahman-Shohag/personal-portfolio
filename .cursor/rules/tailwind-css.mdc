@@ -1,0 +1,38 @@
+---
+description: Tailwind CSS conventions for consistent, DRY utility styling
+globs: src/**/*.{ts,tsx,css}
+alwaysApply: false
+---
+
+# Tailwind CSS Rules
+
+## Prefer utilities in JSX
+- Style with Tailwind utility classes in components. Avoid new CSS files unless truly global or keyframes.
+- Use design tokens / CSS variables from `src/index.css` (colors, radius) instead of hard-coded hex when possible.
+- Use the `cn()` helper from `@/lib/utils` to merge conditional classes.
+
+## Keep class lists readable
+- Group related utilities logically: layout → spacing → typography → color → effects.
+- If a class string repeats across components, extract a shared component or `cva` variants (like shadcn Button).
+- Do not create one-off wrapper CSS for things Tailwind already expresses.
+
+## Reuse patterns
+- Prefer existing shadcn UI primitives in `src/components/ui/` before custom buttons/inputs.
+- For variant-heavy UI, use `class-variance-authority` (`cva`) instead of long ternary class chains.
+- Icons: use `lucide-react` consistently.
+
+```jsx
+// ❌ BAD — duplicated class soup, hard to change
+<button className="inline-flex h-8 items-center rounded-lg bg-primary px-2.5 text-sm text-primary-foreground" />
+<a className="inline-flex h-8 items-center rounded-lg bg-primary px-2.5 text-sm text-primary-foreground" />
+
+// ✅ GOOD — shared component / variants
+import { Button } from "@/components/ui/button"
+<Button>Save</Button>
+<Button variant="outline" className={cn(isActive && "ring-2")}>Filter</Button>
+```
+
+## Responsive & a11y
+- Mobile-first: base styles first, then `sm:`, `md:`, `lg:`.
+- Interactive elements need visible focus styles and accessible names (`aria-label` when text is absent).
+- Full a11y standards live in `accessibility.mdc`.

@@ -1,0 +1,27 @@
+---
+description: Forms, loading, empty, and error UI patterns
+globs: src/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Forms & UI States
+
+## Forms
+- Prefer controlled inputs when the parent needs the value or validation state.
+- Associate every input with a visible `<label>` (or `aria-label` when a visible label is impossible).
+- Show validation next to the field; disable or guard double-submit while pending.
+- On contact/submit flows: clear pending/success/error states explicitly (`idle` | `submitting` | `success` | `error`).
+- Prefer route `action` + `useFetcher`/`Form` for submissions that belong to a route; otherwise keep handler logic in a small hook.
+
+## Loading / empty / error
+- Every async view needs explicit UI for loading, empty, and error—not a blank screen.
+- Reuse small primitives (`Spinner`, `EmptyState`, `ErrorMessage`) instead of one-off markup.
+- Route failures: use React Router `errorElement` + `useRouteError`.
+- Soft failures inside a page: local error UI with a retry action when useful.
+- Empty lists: explain why it’s empty and what the user can do next (when applicable).
+
+```jsx
+if (status === "loading") return <Spinner label="Loading projects" />
+if (status === "error") return <ErrorMessage onRetry={retry} />
+if (!projects.length) return <EmptyState title="No projects yet" />
+```

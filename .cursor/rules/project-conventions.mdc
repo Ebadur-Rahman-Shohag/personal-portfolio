@@ -1,0 +1,40 @@
+---
+description: Project stack, folder layout, and import conventions
+alwaysApply: true
+---
+
+# Project Conventions
+
+## Stack
+- React 19 + Vite + **TypeScript**, Tailwind CSS v4, shadcn/ui (Base UI), Lucide icons.
+- Routing: React Router **data mode** (`createBrowserRouter` + `RouterProvider`).
+- State: `useState` for simple local state; `useReducer` for complex transitions; Context API for shared app state.
+- Path alias: `@/` maps to `src/` (e.g. `@/components/ui/button`).
+
+## Folder layout
+- `src/components/ui/` — shadcn primitives only (CLI-generated); do not put page sections here.
+- `src/components/` — reusable feature/UI sections (Hero, ProjectCard, Navbar).
+- `src/pages/` — route-level page components (thin composition).
+- `src/routes/` or `src/router.tsx` — route config, loaders, actions.
+- `src/context/` — Context providers + custom hooks (`UiProvider`, `useUi`).
+- `src/hooks/` — shared custom hooks (non-context).
+- `src/data/` — portfolio content (projects, skills, nav, site meta)—typed data modules.
+- `src/lib/` — pure helpers and `utils` (`cn`).
+- `src/types/` — shared domain types when they are reused across modules.
+- `src/assets/` — bundled images/media imported from code.
+- `public/` — favicon, robots.txt, and other stable static files.
+- Keep entry/root thin: wire `RouterProvider` and top-level providers; do not dump page markup there.
+
+## Language & UI kit
+- **TypeScript only** for app code: `.ts` / `.tsx`. Do not add new `.js` / `.jsx` source files.
+- Add new primitives via shadcn CLI; compose feature UI on top of them.
+
+## Imports & exports
+- Prefer named exports for reusable components; default export is fine for `App` / page entry.
+- Import UI as `@/components/ui/...` and helpers as `@/lib/...`.
+- Remove unused imports and dead assets.
+
+## Change discipline
+- Touch only files needed for the task. No drive-by refactors.
+- Do not add markdown docs, comments, or deps unless required for the change.
+- Match existing naming, formatting, and patterns already in the repo.

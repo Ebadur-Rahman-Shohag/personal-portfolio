@@ -1,0 +1,28 @@
+---
+description: Accessibility standards for semantic, keyboard-friendly UI
+globs: src/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Accessibility (a11y)
+
+## Structure
+- Use semantic HTML: `header`, `nav`, `main`, `section`, `article`, `footer`. One `main` per page.
+- Keep a logical heading order (`h1` → `h2` → `h3`). Do not skip levels for styling.
+- Decorative images: empty `alt=""`. Informative images: meaningful `alt` text.
+- Do not use `div`/`span` as buttons or links; use `<button>` or `<a>` / `Link`.
+
+## Keyboard & focus
+- All interactive controls must be reachable and operable by keyboard.
+- Preserve visible focus styles (`focus-visible:`). Do not remove outlines without a replacement.
+- Manage focus when opening/closing dialogs or mobile menus (move focus in, restore on close).
+- Icon-only controls need an accessible name (`aria-label` or visually hidden text).
+
+## ARIA (use sparingly)
+- Prefer native semantics over ARIA. Add ARIA only when native HTML is insufficient.
+- Keep `aria-*` in sync with real UI state (`aria-expanded`, `aria-hidden`, `aria-current`).
+- Do not hide focusable content with `aria-hidden="true"`.
+
+## Media & motion
+- Provide text alternatives for icons that convey meaning.
+- Respect `prefers-reduced-motion` for non-essential animation.

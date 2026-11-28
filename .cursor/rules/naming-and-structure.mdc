@@ -1,0 +1,34 @@
+---
+description: Naming conventions for files, components, hooks, and handlers
+globs: src/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Naming & Structure
+
+## Files & folders
+- Component file name matches the component: `ProjectCard.tsx` → `ProjectCard`.
+- Hooks: `useScrollSpy.ts` → `useScrollSpy`.
+- Context modules: `ThemeContext.tsx` exporting `ThemeProvider` + `useTheme`.
+- Utilities/helpers: camelCase (`formatDate.ts`). Constants: `SCREAMING_SNAKE` or named exports in `constants.ts`.
+- Portfolio content lives in `src/data/` (`projects.ts`, `skills.ts`, `site.ts`)—not hardcoded deep in JSX.
+
+## Identifiers
+- Components: `PascalCase`.
+- Functions, variables, hooks: `camelCase`. Hooks always start with `use`.
+- Event props: `onEvent` (`onSubmit`). Internal handlers: `handleEvent` (`handleSubmit`).
+- Booleans: prefix with `is` / `has` / `can` (`isOpen`, `hasError`).
+- Prefer domain words (`projects`, `experience`) over generic (`data`, `info`, `item`).
+
+## Content as data
+- Keep copy, project lists, social links, and nav items as plain data modules.
+- Pages/components map over data; changing content should not require rewriting layout logic.
+
+```ts
+// src/data/projects.ts
+export type Project = { id: string; title: string; tags: string[] }
+
+export const projects: Project[] = [
+  { id: "folio", title: "Portfolio", tags: ["React"] },
+]
+```

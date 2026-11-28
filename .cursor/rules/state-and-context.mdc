@@ -1,0 +1,70 @@
+---
+description: State management with useState/useReducer and Context API
+globs: src/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# State & Context
+
+## Choose the right tool
+| Need | Use |
+|------|-----|
+| Simple local UI state (toggle, input) | `useState` |
+| Complex state with many related transitions | `useReducer` |
+| Deeply shared app data (theme, auth, UI shell) | Context API (`createContext`) |
+| Route/server data | React Router loaders/actions (not Context) |
+| One-level parent → child | Props (not Context) |
+
+Prefer props first. Add Context only when prop drilling hurts clarity.
+
+## useReducer (complex state)
+- Use when next state depends on previous state in multiple ways, or you have related actions (`ADD`, `REMOVE`, `RESET`).
+- Keep reducers pure: `(state, action) => newState`. No fetch/DOM inside reducers.
+- Colocate: `src/context/SomethingContext.tsx` or `src/hooks/useSomethingReducer.ts`.
+- Name actions clearly: `{ type: "project/selected", payload: id }`.
+
+```jsx
+function projectsReducer(state, action) {
+  switch (action.type) {
+    case "filter/set":
+      return { ...state, filter: action.payload }
+    case "reset":
+      return initialState
+    default:
+      return state
+  }
+}
+```
+
+## Context API
+Docs: https://react.dev/reference/react/createContext
+
+- Create context **outside** components with `createContext(defaultValue)`.
+- React 19: provide with `<SomeContext value={...}>` (not required to use `.Provider`).
+- Read with `useContext(SomeContext)`. Do not use `.Consumer` in new code.
+- Export a Provider component + a custom hook (`useTheme`) that throws if used outside the provider.
+- Split contexts by concern (theme vs auth) so unrelated updates do not re-render everything.
+- Put context modules in `src/context/`.
+
+```jsx
+import { createContext, useContext, useReducer } from "react"
+
+const UiContext = createContext(null)
+
+export function UiProvider({ children }) {
+  const [state, dispatch] = useReducer(uiReducer, initialState)
+  return <UiContext value={{ state, dispatch }}>{children}</UiContext>
+}
+
+export function useUi() {
+  const ctx = useContext(UiContext)
+  if (!ctx) throw new Error("useUi must be used within UiProvider")
+  return ctx
+}
+```
+
+## Extra rules
+- Do not put derived values in state; compute during render.
+- Keep Context values stable when possible (avoid new object identity every render if it causes noise—or split state/dispatch contexts).
+- Do not introduce Redux/Zustand/Jotai unless explicitly requested; useState → useReducer → Context is the stack.
+- Side effects belong in `useEffect`, event handlers, or route `action`s — never in reducers.

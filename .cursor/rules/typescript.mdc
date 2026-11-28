@@ -1,0 +1,27 @@
+---
+description: TypeScript-first coding standards for the portfolio app
+globs: src/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# TypeScript
+
+## Defaults
+- All app source is TypeScript (`.ts` / `.tsx`). Do not create new `.js` / `.jsx` files under `src/`.
+- Keep `strict` mode on. Prefer precise types over `any` or wide `as` casts.
+- Use `type` imports for types only: `import type { Project } from "@/types/project"`.
+- Colocate small prop types with the component; put shared domain types in `src/types/`.
+
+## Components & props
+- Type props with an explicit interface or type alias (`type ButtonProps = ...`).
+- Prefer `PropsWithChildren` / explicit `children?: ReactNode` when needed.
+- Event handlers: use React’s event types (`React.MouseEvent<HTMLButtonElement>`).
+
+## Data & state
+- Type portfolio content modules (`src/data/*.ts`) and export both values and types.
+- Reducers: type `state` and discriminated `action` unions; avoid untyped `action: any`.
+- Context values must be typed; default context can be `null` with a guarded hook.
+
+## Tooling
+- Run/respect `npm run typecheck` (`tsc -b`). Do not leave new type errors.
+- Vite env: only `import.meta.env.VITE_*`; types come from `src/vite-env.d.ts`.
