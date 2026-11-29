@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { BookOpen, Trophy, BadgeCheck } from "lucide-react"
 import { Container } from "@/components/Container"
 import { CredentialLightbox } from "@/components/CredentialLightbox"
@@ -19,6 +19,14 @@ type ActiveCredential = {
 export function Milestones() {
   const [activeCredential, setActiveCredential] =
     useState<ActiveCredential | null>(null)
+  const preloadedCredentialsRef = useRef(new Set<string>())
+
+  const preloadCredential = (src?: string) => {
+    if (!src || preloadedCredentialsRef.current.has(src)) return
+    const image = new Image()
+    image.src = src
+    preloadedCredentialsRef.current.add(src)
+  }
 
   return (
     <section className="w-full bg-surface-container-low py-space-3xl">
@@ -58,6 +66,10 @@ export function Milestones() {
                   <div className="pt-space-md">
                     <button
                       type="button"
+                      onMouseEnter={() =>
+                        preloadCredential(milestone.credentialImage)
+                      }
+                      onFocus={() => preloadCredential(milestone.credentialImage)}
                       onClick={() => {
                         const src = milestone.credentialImage
                         if (!src) return
